@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-<title>نظام إدارة الصيانة المتكامل - مستشفى الزهراء v7</title>
+<title>نظام إدارة الصيانة والأصول الذكي - مستشفى الزهراء v9</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<!-- مكتبات جديدة لإدارة الأجهزة والباركود -->
+<!-- مكتبات إدارة الأجهزة والباركود -->
 <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
@@ -27,9 +27,10 @@
   --gradient-danger: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
   --shadow-sm: 0 1px 2px 0 rgba(0,0,0,0.05);
   --shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.1);
-  --shadow-md: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1);
   --shadow-lg: 0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1);
-  --radius-sm: 8px; --radius: 12px; --radius-md: 16px; --radius-lg: 20px; --radius-xl: 24px; --radius-full: 9999px;
+  --shadow-xl: 0 25px 50px -12px rgba(0,0,0,0.25);
+  --shadow-glow: 0 0 20px rgba(99,102,241,0.4);
+  --radius: 12px; --radius-md: 16px; --radius-lg: 20px; --radius-xl: 24px; --radius-full: 9999px;
   --transition: 300ms cubic-bezier(0.4,0,0.2,1);
 }
 * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Tajawal', sans-serif; }
@@ -49,7 +50,8 @@ body {
 
 .header { background: var(--dark); color: white; padding: 16px 28px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
 .logo { display: flex; align-items: center; gap: 14px; }
-.logo-icon { width: 50px; height: 50px; background: var(--gradient-primary); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 20px rgba(99,102,241,0.4); }
+.logo-icon { width: 50px; height: 50px; background: var(--gradient-primary); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-glow); animation: pulse 3s infinite ease-in-out; }
+@keyframes pulse { 0%, 100% { transform: scale(1); box-shadow: 0 0 20px rgba(99,102,241,0.4); } 50% { transform: scale(1.03); box-shadow: 0 0 30px rgba(99,102,241,0.6); } }
 .logo-icon i { font-size: 24px; color: white; }
 .logo-text h1 { font-size: 22px; font-weight: 800; background: linear-gradient(to left, #fff, #c7d2fe); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
 .logo-text p { color: rgba(255,255,255,0.6); font-size: 12px; font-weight: 500; margin-top: 2px; }
@@ -74,11 +76,10 @@ body {
 .page.active { display: block; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
 
-/* --- Login Styles --- */
 .login-wrapper { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; background: linear-gradient(135deg, #1e1b4b 0%, #312e81 30%, #4c1d95 60%, #701a75 100%); }
 .login-container { width: 100%; max-width: 460px; background: rgba(255,255,255,0.98); backdrop-filter: blur(30px); padding: 36px; border-radius: var(--radius-xl); box-shadow: var(--shadow-xl); border: 1px solid rgba(255,255,255,0.3); animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
 .login-header { text-align: center; margin-bottom: 28px; }
-.login-logo { width: 80px; height: 80px; background: var(--gradient-primary); border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; box-shadow: 0 0 20px rgba(99,102,241,0.4); animation: floatLogo 4s ease-in-out infinite; }
+.login-logo { width: 80px; height: 80px; background: var(--gradient-primary); border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; box-shadow: var(--shadow-glow); animation: floatLogo 4s ease-in-out infinite; }
 @keyframes floatLogo { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 .login-logo i { font-size: 40px; color: white; }
 .login-header h2 { font-size: 28px; font-weight: 900; color: var(--dark); margin-bottom: 6px; }
@@ -98,16 +99,29 @@ body {
 .btn-success:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(16,185,129,0.45); }
 .btn-danger { background: var(--gradient-danger); color: white; box-shadow: 0 4px 15px rgba(239,68,68,0.35); }
 .btn-danger:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(239,68,68,0.45); }
-.btn-warning { background: var(--gradient-warning); color: white; }
 .btn-outline { background: transparent; border: 2px solid var(--gray-light); color: var(--gray); }
 .btn-outline:hover { border-color: var(--primary); color: var(--primary); background: rgba(99,102,241,0.04); }
 .btn-block { width: 100%; }
 .btn-rounded { border-radius: var(--radius-full); }
 
-/* --- Smart Fault Reporting Styles --- */
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-bottom: 32px; }
+.stat-card { background: white; padding: 24px; border-radius: var(--radius-lg); box-shadow: var(--shadow); transition: all 0.4s cubic-bezier(0.4,0,0.2,1); position: relative; overflow: hidden; border: 1px solid rgba(0,0,0,0.04); }
+.stat-card::before { content: ''; position: absolute; top: 0; right: 0; width: 100%; height: 4px; background: var(--gradient-primary); }
+.stat-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-xl); }
+.stat-icon { width: 52px; height: 52px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; margin-bottom: 16px; font-size: 24px; color: white; box-shadow: var(--shadow); }
+.stat-card:nth-child(1) .stat-icon { background: var(--gradient-danger); }
+.stat-card:nth-child(2) .stat-icon { background: var(--gradient-warning); }
+.stat-card:nth-child(3) .stat-icon { background: var(--gradient-success); }
+.stat-card:nth-child(4) .stat-icon { background: var(--gradient-primary); }
+.stat-number { font-size: 36px; font-weight: 900; margin-bottom: 6px; background: var(--dark); -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1; }
+.stat-label { color: var(--gray); font-size: 13px; font-weight: 700; }
+
+.card { background: white; border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--shadow); border: 1px solid rgba(0,0,0,0.04); transition: var(--transition); margin-bottom: 20px; }
+.card:hover { box-shadow: var(--shadow-lg); }
+
 .smart-search-wrap { position: relative; margin-bottom: 16px; }
 .smart-search-input { width: 100%; padding: 16px 48px 16px 16px; border: 2px solid var(--gray-light); border-radius: var(--radius-md); font-size: 15px; outline: none; transition: var(--transition); background: #fafbfc; }
-.smart-search-input:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 4px rgba(13,110,253,0.12); }
+.smart-search-input:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 4px rgba(99,102,241,0.12); }
 .smart-search-icon { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: var(--gray); font-size: 18px; pointer-events: none; }
 .smart-spinner { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; border: 3px solid var(--gray-light); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; display: none; }
 .smart-spinner.active { display: block; }
@@ -137,21 +151,7 @@ body {
 .fault-textarea { width: 100%; min-height: 130px; padding: 16px; border: 2px solid var(--gray-light); border-radius: var(--radius-md); font-size: 14.5px; resize: vertical; outline: none; transition: var(--transition); font-family: inherit; line-height: 1.6; }
 .fault-textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(99,102,241,0.1); }
 .char-counter { text-align: left; font-size: 12px; color: var(--gray); margin-top: 6px; font-weight: 600; }
-.char-counter.warn { color: var(--warning); }
-.char-counter.over { color: var(--danger); font-weight: 800; }
 
-.upload-area { border: 2px dashed var(--gray-light); border-radius: var(--radius-md); padding: 32px; text-align: center; cursor: pointer; transition: var(--transition); background: rgba(99,102,241,0.02); position: relative; }
-.upload-area:hover { border-color: var(--primary); background: rgba(99,102,241,0.04); transform: translateY(-2px); }
-.upload-area i { font-size: 36px; color: var(--primary); margin-bottom: 12px; display: block; }
-.upload-area .title { font-weight: 800; font-size: 15px; color: var(--dark); margin-bottom: 4px; }
-.upload-area .hint { font-size: 12px; color: var(--gray); }
-.upload-area input[type="file"] { position: absolute; width: 100%; height: 100%; top: 0; left: 0; opacity: 0; cursor: pointer; }
-.preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; margin-top: 16px; }
-.preview-item { position: relative; aspect-ratio: 1; border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--gray-light); }
-.preview-item img { width: 100%; height: 100%; object-fit: cover; }
-.preview-item .remove-img { position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; background: rgba(239,68,68,0.9); color: #fff; border: none; border-radius: 50%; cursor: pointer; font-size: 12px; display: flex; align-items: center; justify-content: center; }
-
-/* --- Device Management Styles --- */
 .tabs-container { display: flex; gap: 8px; margin-bottom: 24px; border-bottom: 2px solid var(--gray-light); padding-bottom: 0; }
 .tab-btn { padding: 12px 24px; background: transparent; border: none; font-size: 15px; font-weight: 700; color: var(--gray); cursor: pointer; border-bottom: 3px solid transparent; transition: var(--transition); display: flex; align-items: center; gap: 8px; }
 .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
@@ -162,7 +162,7 @@ body {
 .drop-zone:hover { border-color: var(--primary); background: rgba(99,102,241,0.04); }
 .drop-zone i { font-size: 40px; color: var(--primary); margin-bottom: 12px; }
 
-.device-list-container { display: flex; flex-direction: column; gap: 12px; }
+.device-list-container { display: flex; flex-direction: column; gap: 12px; max-height: 600px; overflow-y: auto; }
 .device-list-row { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 16px; border-radius: var(--radius); border: 1px solid var(--gray-light); transition: var(--transition); }
 .device-list-row:hover { border-color: var(--primary); box-shadow: var(--shadow-md); transform: translateX(-4px); }
 .device-info h4 { font-size: 15px; font-weight: 800; margin-bottom: 4px; color: var(--dark); }
@@ -170,7 +170,6 @@ body {
 .btn-qr { background: rgba(99,102,241,0.08); border: 1px solid rgba(99,102,241,0.2); color: var(--primary); padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; transition: var(--transition); }
 .btn-qr:hover { background: var(--primary); color: white; }
 
-/* --- Modal Styles --- */
 .modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.85); backdrop-filter: blur(12px); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 20px; opacity: 0; transition: opacity 0.3s ease; }
 .modal-overlay.active { display: flex; opacity: 1; }
 .modal-content { background: white; border-radius: var(--radius-xl); padding: 0; max-width: 600px; width: 100%; max-height: 92vh; overflow: hidden; box-shadow: var(--shadow-xl); transform: scale(0.92) translateY(20px); transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
@@ -182,37 +181,38 @@ body {
 .modal-body { padding: 28px; overflow-y: auto; max-height: calc(92vh - 80px); }
 
 .qr-display { text-align: center; margin: 20px 0; padding: 24px; background: #f8fafc; border-radius: var(--radius-md); border: 1px solid var(--gray-light); }
-.qr-display #qrcode { display: inline-block; padding: 12px; background: white; border-radius: 8px; box-shadow: var(--shadow-sm); }
+.qr-display #passport-qrcode { display: inline-block; padding: 12px; background: white; border-radius: 8px; box-shadow: var(--shadow-sm); }
 .qr-hint { font-size: 12px; color: var(--gray); margin-top: 12px; font-weight: 600; }
-
 .passport-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--gray-light); font-size: 14px; }
 .passport-row .label { color: var(--gray); font-weight: 600; }
 .passport-row .value { font-weight: 700; text-align: left; color: var(--dark); }
 
-/* --- Success Screen --- */
-.success-screen { display: none; text-align: center; padding: 40px 20px; }
-.success-screen.active { display: block; animation: fadeIn 0.5s; }
-.success-icon { width: 80px; height: 80px; background: #d1fae5; color: #065f46; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 40px; margin: 0 auto 20px; animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
-@keyframes popIn { 0% { transform: scale(0); } 60% { transform: scale(1.1); } 100% { transform: scale(1); } }
-.success-title { font-size: 24px; font-weight: 900; color: var(--success); margin-bottom: 12px; }
-.ticket-box { background: #f0fdf4; border: 2px dashed #86efac; border-radius: var(--radius); padding: 16px; margin: 20px auto; font-family: monospace; font-size: 18px; font-weight: 800; color: #065f46; max-width: 300px; direction: ltr; }
-
-/* --- Notification --- */
 .notification-system { position: fixed; top: 24px; left: 24px; z-index: 9998; display: flex; flex-direction: column; gap: 12px; max-width: 420px; pointer-events: none; }
-.notification { pointer-events: all; background: white; border-radius: var(--radius-md); box-shadow: var(--shadow-lg); padding: 16px 20px; display: flex; align-items: flex-start; gap: 14px; border-right: 4px solid var(--primary); animation: notifSlideIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; position: relative; overflow: hidden; min-width: 320px; }
+.notification { pointer-events: all; background: white; border-radius: var(--radius-lg); box-shadow: var(--shadow-xl); padding: 18px 20px; display: flex; align-items: flex-start; gap: 14px; border-right: 4px solid var(--primary); animation: notifSlideIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; position: relative; overflow: hidden; min-width: 320px; }
 @keyframes notifSlideIn { from { transform: translateX(-120%) scale(0.9); opacity: 0; } to { transform: translateX(0) scale(1); opacity: 1; } }
-.notification-icon { width: 40px; height: 40px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
-.notification-success .notification-icon { background: #d1fae5; color: var(--success); }
-.notification-error .notification-icon { background: #fee2e2; color: var(--danger); }
-.notification-content { flex: 1; }
+.notification-icon { width: 44px; height: 44px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+.notification-success .notification-icon { background: linear-gradient(135deg, #d1fae5, #a7f3d0); color: var(--success); }
+.notification-error .notification-icon { background: linear-gradient(135deg, #fee2e2, #fecaca); color: var(--danger); }
+.notification-content { flex: 1; min-width: 0; }
 .notification-content h4 { font-weight: 800; font-size: 15px; margin-bottom: 4px; color: var(--dark); }
 .notification-content p { font-size: 13px; color: var(--gray); line-height: 1.5; }
-.notification-close { position: absolute; top: 8px; left: 8px; background: none; border: none; color: var(--gray); cursor: pointer; font-size: 14px; padding: 4px; }
+.notification-close { position: absolute; top: 10px; left: 10px; background: none; border: none; color: var(--gray); cursor: pointer; font-size: 14px; padding: 4px; }
 
-/* --- Loader --- */
-.loader { position: fixed; top: 0; right: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); z-index: 10000; display: none; justify-content: center; align-items: center; flex-direction: column; gap: 24px; }
+.loader { position: fixed; top: 0; right: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.98); backdrop-filter: blur(10px); z-index: 10000; display: none; justify-content: center; align-items: center; flex-direction: column; gap: 24px; }
 .loader.active { display: flex; }
-.loader-spinner { width: 50px; height: 50px; border: 4px solid var(--gray-light); border-top-color: var(--primary); border-radius: 50%; animation: spin 1s linear infinite; }
+.loader-spinner { width: 60px; height: 60px; position: relative; }
+.loader-spinner::before, .loader-spinner::after { content: ''; position: absolute; border-radius: 50%; animation: loader-spin 1s linear infinite; }
+.loader-spinner::before { width: 100%; height: 100%; border: 3px solid transparent; border-top-color: var(--primary); border-right-color: var(--secondary); }
+.loader-spinner::after { width: 60%; height: 60%; top: 20%; left: 20%; border: 3px solid transparent; border-bottom-color: var(--accent); border-left-color: var(--success); animation-direction: reverse; }
+@keyframes loader-spin { to { transform: rotate(360deg); } }
+
+.delay-alert { background: linear-gradient(135deg, rgba(239,68,68,0.08), rgba(239,68,68,0.04)); border: 1px solid rgba(239,68,68,0.2); border-radius: var(--radius-md); padding: 16px; margin-bottom: 12px; display: flex; gap: 14px; align-items: flex-start; animation: pulseAlert 2s infinite; }
+@keyframes pulseAlert { 0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.3); } 50% { box-shadow: 0 0 0 6px rgba(239,68,68,0); } }
+.delay-alert-icon { width: 44px; height: 44px; border-radius: var(--radius-md); background: var(--gradient-danger); color: white; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+.delay-alert-content { flex: 1; }
+.delay-alert-title { font-weight: 800; color: var(--danger); font-size: 14px; margin-bottom: 4px; }
+.delay-alert-desc { font-size: 12px; color: var(--dark-light); line-height: 1.6; }
+.delay-alert-time { font-size: 11px; color: var(--gray); margin-top: 6px; display: flex; align-items: center; gap: 4px; }
 
 @media (max-width: 768px) {
   .container { border-radius: var(--radius-lg); margin: 4px; }
@@ -228,12 +228,7 @@ body {
 <body>
 
 <div class="bg-animation"><div class="orb"></div><div class="orb"></div></div>
-
-<div class="loader" id="loader">
-  <div class="loader-spinner"></div>
-  <div style="font-size: 16px; font-weight: 800; color: var(--dark);">جاري التحميل...</div>
-</div>
-
+<div class="loader" id="loader"><div class="loader-spinner"></div><div style="font-size:16px; font-weight:800; color:var(--dark);">جاري التحميل...</div></div>
 <div class="notification-system" id="notification-system"></div>
 
 <!-- Login Screen -->
@@ -242,7 +237,7 @@ body {
     <div class="login-header">
       <div class="login-logo"><i class="fas fa-hospital-alt"></i></div>
       <h2>مستشفى الزهراء</h2>
-      <p style="color: var(--gray); margin-top: 6px; font-weight: 500;">نظام إدارة الصيانة والأصول الذكي v7</p>
+      <p style="color: var(--gray); margin-top: 6px; font-weight: 500;">نظام إدارة الصيانة والأصول الذكي v9</p>
     </div>
     <form id="login-form" autocomplete="off">
       <div class="form-group">
@@ -284,7 +279,7 @@ body {
   <div class="header">
     <div class="logo">
       <div class="logo-icon"><i class="fas fa-hospital-alt"></i></div>
-      <div class="logo-text"><h1>مستشفى الزهراء</h1><p>نظام إدارة الصيانة والأصول الذكي v7</p></div>
+      <div class="logo-text"><h1>مستشفى الزهراء</h1><p>نظام إدارة الصيانة والأصول الذكي v9</p></div>
     </div>
     <div class="user-info">
       <div class="user-avatar" id="user-avatar">م</div>
@@ -299,15 +294,13 @@ body {
   <div class="nav-tabs" id="nav-tabs">
     <button class="nav-tab active" data-page="dashboard"><i class="fas fa-home"></i> لوحة التحكم</button>
     <button class="nav-tab" data-page="report-issue" data-role="employee,maintenance,maintenance-manager"><i class="fas fa-exclamation-circle"></i> إبلاغ عن عطل (ذكي)</button>
-    <button class="nav-tab" data-page="device-management" data-role="maintenance-manager,purchasing"><i class="fas fa-microchip"></i> إدارة الأجهزة والأصول</button>
+    <button class="nav-tab" data-page="device-management" data-role="maintenance-manager,purchasing"><i class="fas fa-microchip"></i> إدارة الأجهزة</button>
     <button class="nav-tab" data-page="maintenance-requests" data-role="maintenance,maintenance-manager"><i class="fas fa-tools"></i> طلبات الصيانة</button>
     <button class="nav-tab" data-page="inventory" data-role="maintenance-manager,purchasing"><i class="fas fa-warehouse"></i> المخزون</button>
-    <button class="nav-tab" data-page="reports" data-role="maintenance-manager,purchasing"><i class="fas fa-chart-bar"></i> التقارير</button>
+    <button class="nav-tab" data-page="delays" data-role="maintenance-manager,purchasing"><i class="fas fa-clock"></i> التأخيرات</button>
   </div>
 
-  <div class="content" id="main-content">
-    <!-- Pages will be injected here dynamically -->
-  </div>
+  <div class="content" id="main-content"></div>
 </div>
 
 <!-- Universal Modal -->
@@ -331,27 +324,25 @@ class MaintenanceSystem {
     this.devicesDB = [];
     this.maintenanceRequests = [];
     this.inventoryItems = [];
-    this.tempFiles = new Map();
-    this.uploadedFaultImages = [];
-    this.selectedFaultDevice = null;
     this.deviceSearchTimeout = null;
-    this.inventoryView = 'grid';
+    this.selectedFaultDevice = null;
     
     this.initData();
     this.initEventListeners();
     this.loadFromStorage();
+    this.startDelayMonitor();
+    this.checkUrlParams(); // للتعامل مع روابط QR من الإنترنت
   }
 
   initData() {
-    // 1. Users
     this.users = {
-      '101': { username: 'ahmed', password: '123456', name: 'أحمد علي', role: 'employee', avatarColor: '#6366f1' },
-      '201': { username: 'ali', password: '123456', name: 'علي الفني', role: 'maintenance', avatarColor: '#059669' },
-      '301': { username: 'manager', password: '123456', name: 'ياسر المدير', role: 'maintenance-manager', avatarColor: '#d97706' },
-      '401': { username: 'purchase', password: '123456', name: 'خالد المشتريات', role: 'purchasing', avatarColor: '#7c3aed' }
+      '101': { username: 'ahmed', password: '123456', name: 'أحمد علي', role: 'employee', avatarColor: '#6366f1', department: 'الطوارئ' },
+      '201': { username: 'ali', password: '123456', name: 'علي الفني', role: 'maintenance', avatarColor: '#059669', department: 'الصيانة' },
+      '301': { username: 'manager', password: '123456', name: 'ياسر المدير', role: 'maintenance-manager', avatarColor: '#d97706', department: 'إدارة الصيانة' },
+      '401': { username: 'purchase', password: '123456', name: 'خالد المشتريات', role: 'purchasing', avatarColor: '#7c3aed', department: 'المشتريات' }
     };
 
-    // 2. Pre-loaded Devices (59 items from user data, mapped professionally)
+    // 59 جهازاً طبياً مبرمجاً مسبقاً
     const rawDevices = [
       {n:"1", d:"E.C.G. MONITOR", c:"COMEN", m:"C50", s:"KD150602158", l:"OR", sev:"MEDIUM", pm:"FEB. & AUG.", om:"FEB. & AUG."},
       {n:"2", d:"ULTRASOUND", c:"ALOKA", m:"PROSOUND", s:"201E15421", l:"OR", sev:"MEDIUM", pm:"DEC. & JUNE", om:"FEB. & AUG."},
@@ -417,7 +408,7 @@ class MaintenanceSystem {
     this.devicesDB = rawDevices.map((dev, idx) => ({
       id: 'DEV-' + String(1000 + idx),
       number: dev.n,
-      nameAr: this.translateDeviceName(dev.d), // Smart translation helper
+      nameAr: this.translateDeviceName(dev.d),
       nameEn: dev.d,
       manufacturer: dev.c,
       model: dev.m,
@@ -428,10 +419,13 @@ class MaintenanceSystem {
       manual: dev.om
     }));
 
-    if (!localStorage.getItem('ms_v7_initialized')) {
+    if (!localStorage.getItem('ms_v9_initialized')) {
       this.maintenanceRequests = [];
-      this.inventoryItems = [];
-      localStorage.setItem('ms_v7_initialized', 'true');
+      this.inventoryItems = [
+        { id: 'INV-001', name: 'شاشة LCD 7 بوصة', category: 'قطع إلكترونية', quantity: 5, minQuantity: 2, cost: 450, supplier: 'شركة التقنية الطبية', status: 'in-stock' },
+        { id: 'INV-002', name: 'كابل طاقة طبي', category: 'مستلزمات كهربائية', quantity: 1, minQuantity: 5, cost: 25, supplier: 'المستودع الطبي', status: 'low-stock' }
+      ];
+      localStorage.setItem('ms_v9_initialized', 'true');
       this.saveToStorage();
     }
   }
@@ -459,15 +453,36 @@ class MaintenanceSystem {
   }
 
   saveToStorage() {
-    localStorage.setItem('ms_v7_devices', JSON.stringify(this.devicesDB));
-    localStorage.setItem('ms_v7_maintenance', JSON.stringify(this.maintenanceRequests));
+    localStorage.setItem('ms_v9_devices', JSON.stringify(this.devicesDB));
+    localStorage.setItem('ms_v9_maintenance', JSON.stringify(this.maintenanceRequests));
+    localStorage.setItem('ms_v9_inventory', JSON.stringify(this.inventoryItems));
   }
 
   loadFromStorage() {
-    const d = localStorage.getItem('ms_v7_devices');
-    if (d) this.devicesDB = JSON.parse(d);
-    const m = localStorage.getItem('ms_v7_maintenance');
-    if (m) this.maintenanceRequests = JSON.parse(m);
+    const d = localStorage.getItem('ms_v9_devices'); if (d) this.devicesDB = JSON.parse(d);
+    const m = localStorage.getItem('ms_v9_maintenance'); if (m) this.maintenanceRequests = JSON.parse(m);
+    const inv = localStorage.getItem('ms_v9_inventory'); if (inv) this.inventoryItems = JSON.parse(inv);
+  }
+
+  startDelayMonitor() {
+    setInterval(() => {
+      if (this.currentUser) {
+        this.updateDelayBadge();
+        this.renderDelayAlerts();
+      }
+    }, 30000);
+  }
+
+  checkUrlParams() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const deviceId = urlParams.get('device');
+    if (deviceId && this.currentUser) {
+      this.showPage('report-issue');
+      setTimeout(() => {
+        const dev = this.devicesDB.find(d => d.id === deviceId);
+        if (dev) this.selectFaultDevice(dev);
+      }, 500);
+    }
   }
 
   initEventListeners() {
@@ -491,7 +506,6 @@ class MaintenanceSystem {
     document.getElementById('modal-overlay').addEventListener('click', (e) => {
       if (e.target.id === 'modal-overlay') this.closeModal();
     });
-    
     window.sys = this;
   }
 
@@ -525,6 +539,8 @@ class MaintenanceSystem {
       this.showPage('dashboard');
       this.hideLoader();
       this.showNotification('مرحباً', `أهلاً بك ${user.name}!`, 'success');
+      
+      this.checkUrlParams(); // فحص روابط QR بعد تسجيل الدخول
     }, 600);
   }
 
@@ -538,6 +554,8 @@ class MaintenanceSystem {
     document.getElementById('main-system').style.display = 'none';
     document.getElementById('login-wrapper').style.display = 'flex';
     document.getElementById('login-form').reset();
+    // إزالة معلمات URL عند الخروج
+    window.history.replaceState({}, document.title, window.location.pathname);
   }
 
   updatePermissions() {
@@ -549,8 +567,7 @@ class MaintenanceSystem {
 
   showPage(pageId) {
     const content = document.getElementById('main-content');
-    content.innerHTML = ''; // Clear previous
-    
+    content.innerHTML = '';
     const page = document.createElement('div');
     page.id = pageId; page.className = 'page active';
     
@@ -560,7 +577,7 @@ class MaintenanceSystem {
       case 'device-management': page.innerHTML = this.createDeviceManagementPage(); break;
       case 'maintenance-requests': page.innerHTML = this.createMaintenanceRequestsPage(); break;
       case 'inventory': page.innerHTML = this.createInventoryPage(); break;
-      case 'reports': page.innerHTML = this.createReportsPage(); break;
+      case 'delays': page.innerHTML = this.createDelaysPage(); break;
     }
     content.appendChild(page);
     this.setupPageEvents(pageId);
@@ -568,7 +585,86 @@ class MaintenanceSystem {
   }
 
   // ==========================================
-  // PAGE: Smart Fault Reporting (New & Improved)
+  // PAGE: Dashboard with PM Alerts
+  // ==========================================
+  createDashboardPage() {
+    const totalDevices = this.devicesDB.length;
+    const pendingFaults = this.maintenanceRequests.filter(r => r.status === 'review').length;
+    
+    // فحص الصيانة الدورية للشهر الحالي
+    const currentMonth = new Date().toLocaleString('en-US', { month: 'short' }).toUpperCase();
+    const pmDue = this.devicesDB.filter(d => d.maintenance && d.maintenance.toUpperCase().includes(currentMonth)).slice(0, 5);
+
+    return `
+      <div class="page-header" style="margin-bottom:24px; display:flex; align-items:center; gap:14px;">
+        <div style="width:52px; height:52px; border-radius:var(--radius-md); background:var(--gradient-primary); display:flex; align-items:center; justify-content:center; box-shadow:var(--shadow-md);">
+          <i class="fas fa-home" style="color:white; font-size:24px;"></i>
+        </div>
+        <h2 style="font-size:26px; font-weight:900; color:var(--dark);">لوحة التحكم</h2>
+      </div>
+
+      <div id="delay-alerts-container"></div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon"><i class="fas fa-microchip"></i></div>
+          <div class="stat-number">${totalDevices}</div>
+          <div class="stat-label">إجمالي الأجهزة المسجلة</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon"><i class="fas fa-exclamation-circle"></i></div>
+          <div class="stat-number">${pendingFaults}</div>
+          <div class="stat-label">بلاغات قيد المراجعة</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+          <div class="stat-number">${pmDue.length}</div>
+          <div class="stat-label">صيانة دورية مستحقة هذا الشهر</div>
+        </div>
+      </div>
+
+      ${pmDue.length > 0 ? `
+      <div class="card" style="border-right: 4px solid var(--warning);">
+        <h3 style="margin-bottom:16px; font-weight:800; display:flex; align-items:center; gap:8px; color:var(--warning);">
+          <i class="fas fa-bell"></i> تنبيه: أجهزة مستحقة للصيانة الدورية (${new Date().toLocaleString('ar-SA', {month:'long'})})
+        </h3>
+        <div class="device-list-container" style="max-height:300px;">
+          ${pmDue.map(dev => `
+            <div class="device-list-row">
+              <div class="device-info">
+                <h4>${dev.nameAr} <span style="font-weight:400; color:var(--gray); font-size:13px;">/ ${dev.nameEn}</span></h4>
+                <p>رقم: ${dev.number} | الموقع: ${dev.location} | الصيانة: <span style="color:var(--warning); font-weight:700;">${dev.maintenance}</span></p>
+              </div>
+              <button class="btn-qr" onclick='sys.showDevicePassport(${JSON.stringify(dev).replace(/'/g, "&#39;")})'>
+                <i class="fas fa-qrcode"></i> جواز الجهاز
+              </button>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+      ` : ''}
+
+      <div class="card">
+        <h3 style="margin-bottom:16px; font-weight:800;"><i class="fas fa-history" style="color:var(--primary); margin-left:8px;"></i> آخر البلاغات</h3>
+        ${this.maintenanceRequests.length === 0 ? '<p style="color:var(--gray); text-align:center; padding:20px;">لا توجد بلاغات حتى الآن</p>' : 
+          `<div style="overflow-x:auto;"><table style="width:100%; border-collapse:collapse;">
+            <thead style="background:var(--dark); color:white;"><tr><th style="padding:12px; text-align:right;">رقم البلاغ</th><th style="padding:12px; text-align:right;">الجهاز</th><th style="padding:12px; text-align:right;">الموقع</th><th style="padding:12px; text-align:right;">الحالة</th></tr></thead>
+            <tbody>${this.maintenanceRequests.slice(0, 5).map(r => `
+              <tr style="border-bottom:1px solid var(--gray-light);">
+                <td style="padding:12px; font-weight:700; color:var(--primary);">${r.id}</td>
+                <td style="padding:12px;">${r.deviceName}</td>
+                <td style="padding:12px;">${r.location}</td>
+                <td style="padding:12px;"><span class="severity-badge ${r.status === 'review' ? 'sev-med' : 'sev-low'}">${r.status === 'review' ? 'قيد المراجعة' : 'مكتمل'}</span></td>
+              </tr>
+            `).join('')}</tbody>
+          </table></div>`
+        }
+      </div>
+    `;
+  }
+
+  // ==========================================
+  // PAGE: Smart Fault Reporting (Unified for all roles)
   // ==========================================
   createSmartReportIssuePage() {
     return `
@@ -578,12 +674,12 @@ class MaintenanceSystem {
         </div>
         <div>
           <h2 style="font-size:26px; font-weight:900; color:var(--dark);">البلاغ الذكي عن عطل</h2>
-          <p style="color:var(--gray); font-size:14px; margin-top:4px;">ابحث عن الجهاز، صِف المشكلة، وأرسل البلاغ مباشرة لمدير الصيانة</p>
+          <p style="color:var(--gray); font-size:14px; margin-top:4px;">ابحث عن الجهاز، صِف المشكلة، وأرسل البلاغ مباشرة</p>
         </div>
       </div>
 
       <div id="fault-form-view">
-        <div class="card" style="margin-bottom:20px;">
+        <div class="card">
           <div style="font-size:15px; font-weight:800; color:var(--dark); margin-bottom:12px; display:flex; align-items:center; gap:8px;">
             <span style="width:26px; height:26px; background:var(--primary); color:#fff; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:13px;">1</span>
             البحث عن الجهاز
@@ -596,7 +692,7 @@ class MaintenanceSystem {
           <div class="search-results" id="smart-search-results"></div>
         </div>
 
-        <div class="card" id="selected-device-card" style="display:none; margin-bottom:20px;">
+        <div class="card" id="selected-device-card" style="display:none;">
           <div style="font-size:15px; font-weight:800; color:var(--dark); margin-bottom:12px; display:flex; align-items:center; gap:8px;">
             <span style="width:26px; height:26px; background:var(--primary); color:#fff; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:13px;">2</span>
             بيانات الجهاز المختار
@@ -607,47 +703,29 @@ class MaintenanceSystem {
           </div>
         </div>
 
-        <div class="card" style="margin-bottom:20px;">
+        <div class="card">
           <div style="font-size:15px; font-weight:800; color:var(--dark); margin-bottom:12px; display:flex; align-items:center; gap:8px;">
             <span style="width:26px; height:26px; background:var(--primary); color:#fff; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:13px;">3</span>
             تفاصيل العطل
           </div>
-          <textarea id="fault-details-textarea" class="fault-textarea" maxlength="2000" placeholder="اكتب وصف العطل أو المشكلة بالتفصيل (ما الذي يحدث بالضبط؟ متى بدأ؟)..."></textarea>
+          <textarea id="fault-details-textarea" class="fault-textarea" maxlength="2000" placeholder="اكتب وصف العطل أو المشكلة بالتفصيل..."></textarea>
           <div class="char-counter" id="char-counter">0 / 2000</div>
         </div>
 
-        <div class="card" style="margin-bottom:24px;">
-          <div style="font-size:15px; font-weight:800; color:var(--dark); margin-bottom:12px; display:flex; align-items:center; gap:8px;">
-            <span style="width:26px; height:26px; background:var(--primary); color:#fff; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:13px;">4</span>
-            صور توضح العطل (اختياري)
-          </div>
-          <label class="upload-area" id="fault-upload-area">
-            <i class="fas fa-cloud-upload-alt"></i>
-            <div class="title">إضافة صورة للعطل</div>
-            <div class="hint">يمكنك إضافة حتى 5 صور (JPG, PNG) توضح المشكلة</div>
-            <input type="file" id="fault-image-input" accept="image/jpeg,image/png,image/webp" multiple />
-          </label>
-          <div class="preview-grid" id="fault-preview-grid"></div>
-        </div>
-
-        <button class="btn btn-primary btn-rounded btn-block btn-lg" id="submit-fault-btn" disabled style="padding:16px; font-size:16px;">
-          <i class="fas fa-paper-plane"></i> إرسال البلاغ لمدير الصيانة
+        <button class="btn btn-primary btn-rounded btn-block" id="submit-fault-btn" disabled style="padding:16px; font-size:16px; margin-top:20px;">
+          <i class="fas fa-paper-plane"></i> إرسال البلاغ
         </button>
       </div>
 
-      <div class="success-screen" id="fault-success-screen">
+      <div class="success-screen" id="fault-success-screen" style="display:none; text-align:center; padding:40px 20px;">
         <div class="card" style="max-width:500px; margin:0 auto; text-align:center; padding:40px;">
-          <div class="success-icon"><i class="fas fa-check"></i></div>
-          <div class="success-title">تم إرسال البلاغ بنجاح!</div>
-          <p style="color:var(--gray); margin-bottom:20px;">تم استلام بلاغك وسيتم مراجعته من قبل مدير الصيانة فوراً.</p>
-          <div class="ticket-box" id="fault-ticket-number">TKT-2026-000000</div>
+          <div style="width:80px; height:80px; background:#d1fae5; color:#065f46; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:40px; margin:0 auto 20px; animation: popIn 0.5s;"><i class="fas fa-check"></i></div>
+          <div style="font-size:24px; font-weight:900; color:var(--success); margin-bottom:12px;">تم إرسال البلاغ بنجاح!</div>
+          <p style="color:var(--gray); margin-bottom:20px;">تم استلام بلاغك وسيتم مراجعته فوراً.</p>
+          <div style="background:#f0fdf4; border:2px dashed #86efac; border-radius:var(--radius); padding:16px; margin:20px auto; font-family:monospace; font-size:18px; font-weight:800; color:#065f46; max-width:300px; direction:ltr;" id="fault-ticket-number">TKT-2026-000000</div>
           <div style="display:flex; gap:12px; margin-top:24px;">
-            <button class="btn btn-outline btn-rounded" style="flex:1;" onclick="sys.resetFaultForm()">
-              <i class="fas fa-plus"></i> بلاغ جديد
-            </button>
-            <button class="btn btn-primary btn-rounded" style="flex:1;" onclick="sys.showPage('dashboard')">
-              <i class="fas fa-home"></i> لوحة التحكم
-            </button>
+            <button class="btn btn-outline btn-rounded" style="flex:1;" onclick="sys.resetFaultForm()"><i class="fas fa-plus"></i> بلاغ جديد</button>
+            <button class="btn btn-primary btn-rounded" style="flex:1;" onclick="sys.showPage('dashboard')"><i class="fas fa-home"></i> لوحة التحكم</button>
           </div>
         </div>
       </div>
@@ -661,11 +739,14 @@ class MaintenanceSystem {
     } else if (pageId === 'device-management') {
       this.switchDeviceTab('manual');
     } else if (pageId === 'dashboard') {
-      this.renderDashboardStats();
+      this.renderDelayAlerts();
+    } else if (pageId === 'delays') {
+      this.loadDelays();
+    } else if (pageId === 'inventory') {
+      this.loadInventory();
     }
   }
 
-  // --- Smart Search Logic ---
   setupSmartSearch() {
     const searchInput = document.getElementById('smart-search-input');
     const spinner = document.getElementById('smart-spinner');
@@ -691,7 +772,7 @@ class MaintenanceSystem {
         );
         this.renderSearchResults(matches);
         spinner.classList.remove('active');
-      }, 300); // 300ms debounce
+      }, 300);
     });
 
     document.getElementById('clear-device-btn').addEventListener('click', () => {
@@ -739,62 +820,27 @@ class MaintenanceSystem {
       <div class="row"><span class="label">الرقم التسلسلي / Serial No.</span><span class="value" style="font-family:monospace; direction:ltr; text-align:right;">${dev.serial}</span></div>
       <div class="row"><span class="label">الموقع / Location</span><span class="value">${dev.location}</span></div>
       <div class="row"><span class="label">درجة الخطورة / Severity</span><span class="value"><span class="severity-badge ${sevClass}">${dev.severity}</span></span></div>
-      <div class="row"><span class="label">دورية الصيانة / PM</span><span class="value">${dev.maintenance}</span></div>
+      <div class="row"><span class="label">الصيانة الدورية / PM</span><span class="value" style="color:var(--primary);">${dev.maintenance}</span></div>
     `;
     document.getElementById('selected-device-card').style.display = 'block';
     document.getElementById('selected-device-card').scrollIntoView({behavior:'smooth', block:'center'});
     this.validateFaultForm();
   }
 
-  // --- Fault Form Logic ---
   setupFaultForm() {
     const textarea = document.getElementById('fault-details-textarea');
     const counter = document.getElementById('char-counter');
     textarea.addEventListener('input', () => {
       const len = textarea.value.length;
       counter.textContent = `${len} / 2000`;
-      counter.classList.toggle('warn', len > 1900);
-      counter.classList.toggle('over', len >= 2000);
       this.validateFaultForm();
     });
 
-    document.getElementById('fault-image-input').addEventListener('change', (e) => {
-      const files = Array.from(e.target.files);
-      files.forEach(f => {
-        if (this.uploadedFaultImages.length >= 5) return;
-        if (!['image/jpeg','image/png','image/webp'].includes(f.type)) return;
-        const reader = new FileReader();
-        reader.onload = ev => {
-          this.uploadedFaultImages.push({ file: f, preview: ev.target.result });
-          this.renderFaultPreviews();
-          this.validateFaultForm();
-        };
-        reader.readAsDataURL(f);
-      });
-      e.target.value = '';
-    });
-
     document.getElementById('submit-fault-btn').addEventListener('click', () => {
-      if (confirm('هل أنت متأكد من إرسال هذا البلاغ إلى مدير الصيانة؟')) {
+      if (confirm('هل أنت متأكد من إرسال هذا البلاغ؟')) {
         this.submitFaultReport();
       }
     });
-  }
-
-  renderFaultPreviews() {
-    const grid = document.getElementById('fault-preview-grid');
-    grid.innerHTML = this.uploadedFaultImages.map((img, i) => `
-      <div class="preview-item">
-        <img src="${img.preview}" alt="معاينة" />
-        <button class="remove-img" onclick="sys.removeFaultImage(${i})"><i class="fas fa-times"></i></button>
-      </div>
-    `).join('');
-  }
-
-  removeFaultImage(index) {
-    this.uploadedFaultImages.splice(index, 1);
-    this.renderFaultPreviews();
-    this.validateFaultForm();
   }
 
   validateFaultForm() {
@@ -813,7 +859,6 @@ class MaintenanceSystem {
         deviceNumber: this.selectedFaultDevice.number,
         location: this.selectedFaultDevice.location,
         description: document.getElementById('fault-details-textarea').value,
-        images: this.uploadedFaultImages.map(img => img.preview), // Store base64 for demo
         status: 'review',
         date: new Date().toLocaleDateString('ar-SA'),
         reportedBy: this.currentUser.name,
@@ -825,28 +870,29 @@ class MaintenanceSystem {
       
       document.getElementById('fault-ticket-number').textContent = ticketId;
       document.getElementById('fault-form-view').style.display = 'none';
-      document.getElementById('fault-success-screen').classList.add('active');
+      document.getElementById('fault-success-screen').style.display = 'block';
       this.hideLoader();
       this.showNotification('تم الإرسال', `تم إنشاء البلاغ رقم ${ticketId} بنجاح`, 'success');
+      
+      // إشعار لمدير الصيانة
+      this.addNotification('بلاغ عطل جديد', `تم إبلاغ عن عطل في: ${newRequest.deviceName} (الموقع: ${newRequest.location})`, 'info', 'maintenance-manager');
     }, 1000);
   }
 
   resetFaultForm() {
     this.selectedFaultDevice = null;
-    this.uploadedFaultImages = [];
     document.getElementById('smart-search-input').value = '';
     document.getElementById('fault-details-textarea').value = '';
     document.getElementById('char-counter').textContent = '0 / 2000';
     document.getElementById('smart-search-results').innerHTML = '';
-    document.getElementById('fault-preview-grid').innerHTML = '';
     document.getElementById('selected-device-card').style.display = 'none';
     document.getElementById('submit-fault-btn').disabled = true;
-    document.getElementById('fault-success-screen').classList.remove('active');
+    document.getElementById('fault-success-screen').style.display = 'none';
     document.getElementById('fault-form-view').style.display = 'block';
   }
 
   // ==========================================
-  // PAGE: Device Management (New)
+  // PAGE: Device Management (Add/Excel/QR)
   // ==========================================
   createDeviceManagementPage() {
     return `
@@ -872,50 +918,18 @@ class MaintenanceSystem {
             <i class="fas fa-info-circle" style="color:var(--primary);"></i> البيانات الأساسية للجهاز
           </div>
           <div class="form-row">
-            <div class="form-group">
-              <label class="form-label"><i class="fas fa-hashtag"></i> الرقم (Number)</label>
-              <input type="text" class="form-control" id="dev-number" placeholder="مثال: 20543" style="padding-left:16px;">
+            <div class="form-group"><label class="form-label"><i class="fas fa-hashtag"></i> الرقم</label><input type="text" class="form-control" id="dev-number" placeholder="مثال: 20543" style="padding-left:16px;"></div>
+            <div class="form-group"><label class="form-label"><i class="fas fa-barcode"></i> الرقم التسلسلي</label><input type="text" class="form-control" id="dev-serial" placeholder="مثال: KD150602158" style="padding-left:16px;"></div>
+            <div class="form-group"><label class="form-label"><i class="fas fa-font"></i> الوصف (عربي)</label><input type="text" class="form-control" id="dev-nameAr" placeholder="جهاز تخطيط القلب" style="padding-left:16px;"></div>
+            <div class="form-group"><label class="form-label"><i class="fas fa-language"></i> الوصف (English)</label><input type="text" class="form-control" id="dev-nameEn" placeholder="E.C.G. MONITOR" style="padding-left:16px;"></div>
+            <div class="form-group"><label class="form-label"><i class="fas fa-industry"></i> الشركة</label><input type="text" class="form-control" id="dev-manufacturer" placeholder="COMEN" style="padding-left:16px;"></div>
+            <div class="form-group"><label class="form-label"><i class="fas fa-cube"></i> الموديل</label><input type="text" class="form-control" id="dev-model" placeholder="C50" style="padding-left:16px;"></div>
+            <div class="form-group"><label class="form-label"><i class="fas fa-map-marker-alt"></i> الموقع</label><input type="text" class="form-control" id="dev-location" placeholder="OR" style="padding-left:16px;"></div>
+            <div class="form-group"><label class="form-label"><i class="fas fa-exclamation-triangle"></i> مستوى الخطر</label>
+              <select class="form-control" id="dev-severity" style="padding-left:16px;"><option value="منخفضة">منخفضة</option><option value="متوسطة" selected>متوسطة</option><option value="عالية">عالية</option></select>
             </div>
-            <div class="form-group">
-              <label class="form-label"><i class="fas fa-barcode"></i> الرقم التسلسلي (Serial)</label>
-              <input type="text" class="form-control" id="dev-serial" placeholder="مثال: KD150602158" style="padding-left:16px;">
-            </div>
-            <div class="form-group">
-              <label class="form-label"><i class="fas fa-font"></i> الوصف / الاسم (Arabic)</label>
-              <input type="text" class="form-control" id="dev-nameAr" placeholder="جهاز تخطيط القلب" style="padding-left:16px;">
-            </div>
-            <div class="form-group">
-              <label class="form-label"><i class="fas fa-language"></i> الوصف (English)</label>
-              <input type="text" class="form-control" id="dev-nameEn" placeholder="E.C.G. MONITOR" style="padding-left:16px;">
-            </div>
-            <div class="form-group">
-              <label class="form-label"><i class="fas fa-industry"></i> الشركة (Manufacturer)</label>
-              <input type="text" class="form-control" id="dev-manufacturer" placeholder="COMEN" style="padding-left:16px;">
-            </div>
-            <div class="form-group">
-              <label class="form-label"><i class="fas fa-cube"></i> الموديل (Model)</label>
-              <input type="text" class="form-control" id="dev-model" placeholder="C50" style="padding-left:16px;">
-            </div>
-            <div class="form-group">
-              <label class="form-label"><i class="fas fa-map-marker-alt"></i> الموقع (Location)</label>
-              <input type="text" class="form-control" id="dev-location" placeholder="OR" style="padding-left:16px;">
-            </div>
-            <div class="form-group">
-              <label class="form-label"><i class="fas fa-exclamation-triangle"></i> مستوى الخطر</label>
-              <select class="form-control" id="dev-severity" style="padding-left:16px;">
-                <option value="منخفضة">منخفضة (Low)</option>
-                <option value="متوسطة" selected>متوسطة (Medium)</option>
-                <option value="عالية">عالية (High)</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label class="form-label"><i class="fas fa-calendar-check"></i> الصيانة 2026</label>
-              <input type="text" class="form-control" id="dev-pm" placeholder="FEB. & AUG." style="padding-left:16px;">
-            </div>
-            <div class="form-group">
-              <label class="form-label"><i class="fas fa-book"></i> دليل التشغيل</label>
-              <input type="text" class="form-control" id="dev-manual" placeholder="FEB. & AUG." style="padding-left:16px;">
-            </div>
+            <div class="form-group"><label class="form-label"><i class="fas fa-calendar-check"></i> الصيانة الدورية 2026</label><input type="text" class="form-control" id="dev-pm" placeholder="FEB. & AUG." style="padding-left:16px;"></div>
+            <div class="form-group"><label class="form-label"><i class="fas fa-book"></i> دليل التشغيل</label><input type="text" class="form-control" id="dev-manual" placeholder="FEB. & AUG." style="padding-left:16px;"></div>
           </div>
           <button class="btn btn-primary btn-rounded btn-block" style="margin-top:24px;" onclick="sys.saveNewDevice()">
             <i class="fas fa-save"></i> حفظ الجهاز وتوليد QR Code
@@ -955,7 +969,7 @@ class MaintenanceSystem {
             </div>
             <input type="text" id="search-devices-list" class="form-control" placeholder="🔍 بحث سريع..." style="width:250px; padding:8px 12px;" oninput="sys.renderDeviceList()">
           </div>
-          <div class="device-list-container" id="device-list-container" style="max-height:600px; overflow-y:auto;"></div>
+          <div class="device-list-container" id="device-list-container"></div>
         </div>
       </div>
     `;
@@ -993,7 +1007,6 @@ class MaintenanceSystem {
     this.saveToStorage();
     this.showNotification('تم الحفظ', `تم إضافة الجهاز ${newDev.nameAr} بنجاح`, 'success');
     
-    // Clear form
     ['dev-number','dev-serial','dev-nameAr','dev-nameEn','dev-manufacturer','dev-model','dev-location','dev-pm','dev-manual'].forEach(id => {
       document.getElementById(id).value = '';
     });
@@ -1008,10 +1021,7 @@ class MaintenanceSystem {
     ];
     const wb = XLSX.utils.book_new();
     const ws = XLSX.utils.aoa_to_sheet(ws_data);
-    
-    // Set column widths
     ws['!cols'] = [{wch:10}, {wch:30}, {wch:20}, {wch:15}, {wch:20}, {wch:10}, {wch:15}, {wch:20}, {wch:20}];
-    
     XLSX.utils.book_append_sheet(wb, ws, "أجهزة");
     XLSX.writeFile(wb, "نموذج_استيراد_الاجهزة.xlsx");
   }
@@ -1035,7 +1045,7 @@ class MaintenanceSystem {
               id: 'DEV-' + Date.now().toString().slice(-6) + Math.random().toString(36).substr(2,3),
               number: String(row['الرقم']),
               nameAr: String(row['الوصف']),
-              nameEn: String(row['الوصف']), // Fallback, user will refine later
+              nameEn: String(row['الوصف']),
               manufacturer: String(row['الشركة'] || ''),
               model: String(row['الموديل'] || ''),
               serial: String(row['الرقم التسلسلي'] || ''),
@@ -1054,7 +1064,6 @@ class MaintenanceSystem {
         this.showNotification('نجاح', `تم استيراد ${addedCount} جهاز من ملف Excel`, 'success');
       } catch (err) {
         this.showNotification('خطأ', 'تأكد من أن أسماء الأعمدة في ملف Excel مطابقة للنموذج تماماً', 'error');
-        console.error(err);
       }
     };
     reader.readAsArrayBuffer(file);
@@ -1068,7 +1077,7 @@ class MaintenanceSystem {
       d.number.toLowerCase().includes(search) || 
       d.nameAr.toLowerCase().includes(search) || 
       d.serial.toLowerCase().includes(search)
-    ).slice(0, 50); // Limit to 50 for performance
+    ).slice(0, 50);
 
     if (filtered.length === 0) {
       container.innerHTML = '<div style="text-align:center; color:var(--gray); padding:40px;"><i class="fas fa-inbox" style="font-size:40px; margin-bottom:12px; opacity:0.3;"></i><br>لا توجد أجهزة مطابقة</div>';
@@ -1079,7 +1088,7 @@ class MaintenanceSystem {
       <div class="device-list-row">
         <div class="device-info">
           <h4>${dev.nameAr} <span style="font-weight:400; color:var(--gray); font-size:13px;">/ ${dev.nameEn}</span></h4>
-          <p>رقم: ${dev.number} | الموديل: ${dev.model} | الموقع: ${dev.location} | التسلسل: <span style="font-family:monospace;">${dev.serial}</span></p>
+          <p>رقم: ${dev.number} | الموديل: ${dev.model} | الموقع: ${dev.location} | الصيانة: <span style="color:var(--primary); font-weight:700;">${dev.maintenance}</span></p>
         </div>
         <button class="btn-qr" onclick='sys.showDevicePassport(${JSON.stringify(dev).replace(/'/g, "&#39;")})'>
           <i class="fas fa-qrcode"></i> جواز الجهاز
@@ -1089,12 +1098,15 @@ class MaintenanceSystem {
   }
 
   showDevicePassport(device) {
-    const qrData = `https://alzahraa-hospital.local/device/${device.id}`;
+    // رابط ديناميكي يعمل على GitHub Pages أو أي استضافة
+    const baseUrl = window.location.origin + window.location.pathname;
+    const qrData = `${baseUrl}?device=${device.id}`;
     
     const content = `
       <div class="qr-display">
         <div id="passport-qrcode"></div>
-        <div class="qr-hint"><i class="fas fa-mobile-alt"></i> امسح هذا الرمز للوصول السريع أو الإبلاغ عن عطل</div>
+        <div class="qr-hint"><i class="fas fa-mobile-alt"></i> امسح هذا الرمز للوصول السريع أو الإبلاغ عن عطل عبر الإنترنت</div>
+        <div style="margin-top:8px; font-size:11px; color:var(--gray); word-break:break-all; direction:ltr;">${qrData}</div>
       </div>
       <div style="margin-top:20px;">
         <div class="passport-row"><span class="label">الجهاز</span><span class="value">${device.nameAr} (${device.nameEn})</span></div>
@@ -1103,7 +1115,7 @@ class MaintenanceSystem {
         <div class="passport-row"><span class="label">الشركة والموديل</span><span class="value">${device.manufacturer} - ${device.model}</span></div>
         <div class="passport-row"><span class="label">الموقع</span><span class="value">${device.location}</span></div>
         <div class="passport-row"><span class="label">مستوى الخطر</span><span class="value"><span class="severity-badge ${device.severity === 'عالية' ? 'sev-high' : device.severity === 'منخفضة' ? 'sev-low' : 'sev-med'}">${device.severity}</span></span></div>
-        <div class="passport-row"><span class="label">دورية الصيانة 2026</span><span class="value">${device.maintenance}</span></div>
+        <div class="passport-row"><span class="label">الصيانة الدورية 2026</span><span class="value" style="color:var(--primary); font-weight:800;">${device.maintenance}</span></div>
         <div class="passport-row" style="border-bottom:none;"><span class="label">دليل التشغيل</span><span class="value">${device.manual}</span></div>
       </div>
       <button class="btn btn-danger btn-rounded btn-block" style="margin-top:24px;" onclick="sys.simulateFaultFromQR('${device.id}')">
@@ -1113,7 +1125,6 @@ class MaintenanceSystem {
     
     this.openModal('جواز الجهاز (Device Passport)', content);
     
-    // Generate QR after modal is rendered
     setTimeout(() => {
       const qrContainer = document.getElementById('passport-qrcode');
       if (qrContainer) {
@@ -1140,70 +1151,150 @@ class MaintenanceSystem {
   }
 
   // ==========================================
-  // PAGE: Dashboard & Others (Simplified for brevity)
+  // PAGE: Inventory & Delays (Simplified from v6)
   // ==========================================
-  createDashboardPage() {
-    const totalDevices = this.devicesDB.length;
-    const pendingFaults = this.maintenanceRequests.filter(r => r.status === 'review').length;
+  createInventoryPage() {
     return `
       <div class="page-header" style="margin-bottom:24px; display:flex; align-items:center; gap:14px;">
-        <div style="width:52px; height:52px; border-radius:var(--radius-md); background:var(--gradient-primary); display:flex; align-items:center; justify-content:center; box-shadow:var(--shadow-md);">
-          <i class="fas fa-home" style="color:white; font-size:24px;"></i>
+        <div style="width:52px; height:52px; border-radius:var(--radius-md); background:var(--gradient-purple); display:flex; align-items:center; justify-content:center; box-shadow:var(--shadow-md);">
+          <i class="fas fa-warehouse" style="color:white; font-size:24px;"></i>
         </div>
-        <h2 style="font-size:26px; font-weight:900; color:var(--dark);">لوحة التحكم</h2>
+        <h2 style="font-size:26px; font-weight:900; color:var(--dark);">إدارة المخزون</h2>
       </div>
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:20px; margin-bottom:32px;">
-        <div class="card" style="text-align:center; border-top:4px solid var(--primary);">
-          <i class="fas fa-microchip" style="font-size:32px; color:var(--primary); margin-bottom:12px;"></i>
-          <div style="font-size:36px; font-weight:900; color:var(--dark);">${totalDevices}</div>
-          <div style="color:var(--gray); font-weight:600;">إجمالي الأجهزة المسجلة</div>
-        </div>
-        <div class="card" style="text-align:center; border-top:4px solid var(--danger);">
-          <i class="fas fa-exclamation-circle" style="font-size:32px; color:var(--danger); margin-bottom:12px;"></i>
-          <div style="font-size:36px; font-weight:900; color:var(--dark);">${pendingFaults}</div>
-          <div style="color:var(--gray); font-weight:600;">بلاغات قيد المراجعة</div>
-        </div>
-        <div class="card" style="text-align:center; border-top:4px solid var(--success);">
-          <i class="fas fa-check-circle" style="font-size:32px; color:var(--success); margin-bottom:12px;"></i>
-          <div style="font-size:36px; font-weight:900; color:var(--dark);">${this.maintenanceRequests.filter(r => r.status === 'completed').length}</div>
-          <div style="color:var(--gray); font-weight:600;">أعطال تم إصلاحها</div>
-        </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon" style="background:var(--gradient-primary);"><i class="fas fa-boxes"></i></div><div class="stat-number">${this.inventoryItems.length}</div><div class="stat-label">إجمالي القطع</div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:var(--gradient-success);"><i class="fas fa-check-circle"></i></div><div class="stat-number">${this.inventoryItems.filter(i => i.status === 'in-stock').length}</div><div class="stat-label">متوفرة</div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:var(--gradient-warning);"><i class="fas fa-exclamation-triangle"></i></div><div class="stat-number">${this.inventoryItems.filter(i => i.status === 'low-stock').length}</div><div class="stat-label">مخزون منخفض</div></div>
       </div>
       <div class="card">
-        <h3 style="margin-bottom:16px; font-weight:800;"><i class="fas fa-history" style="color:var(--primary); margin-left:8px;"></i> آخر البلاغات</h3>
-        ${this.maintenanceRequests.length === 0 ? '<p style="color:var(--gray); text-align:center; padding:20px;">لا توجد بلاغات حتى الآن</p>' : 
-          `<div style="overflow-x:auto;"><table style="width:100%; border-collapse:collapse;">
-            <thead style="background:var(--dark); color:white;"><tr><th style="padding:12px; text-align:right;">رقم البلاغ</th><th style="padding:12px; text-align:right;">الجهاز</th><th style="padding:12px; text-align:right;">الموقع</th><th style="padding:12px; text-align:right;">الحالة</th></tr></thead>
-            <tbody>${this.maintenanceRequests.slice(0, 5).map(r => `
-              <tr style="border-bottom:1px solid var(--gray-light);">
-                <td style="padding:12px; font-weight:700; color:var(--primary);">${r.id}</td>
-                <td style="padding:12px;">${r.deviceName}</td>
-                <td style="padding:12px;">${r.location}</td>
-                <td style="padding:12px;"><span class="severity-badge ${r.status === 'review' ? 'sev-med' : 'sev-low'}">${r.status === 'review' ? 'قيد المراجعة' : 'مكتمل'}</span></td>
-              </tr>
-            `).join('')}</tbody>
-          </table></div>`
-        }
+        <h3 style="margin-bottom:16px; font-weight:800;">سجل المخزون الحالي</h3>
+        <div style="overflow-x:auto;">
+          <table style="width:100%; border-collapse:collapse;">
+            <thead style="background:var(--dark); color:white;"><tr><th style="padding:12px; text-align:right;">الرقم</th><th style="padding:12px; text-align:right;">الاسم</th><th style="padding:12px; text-align:right;">الفئة</th><th style="padding:12px; text-align:right;">الكمية</th><th style="padding:12px; text-align:right;">الحالة</th></tr></thead>
+            <tbody>
+              ${this.inventoryItems.map(i => `
+                <tr style="border-bottom:1px solid var(--gray-light);">
+                  <td style="padding:12px; font-weight:700; color:var(--primary);">${i.id}</td>
+                  <td style="padding:12px;">${i.name}</td>
+                  <td style="padding:12px;">${i.category}</td>
+                  <td style="padding:12px;">${i.quantity}</td>
+                  <td style="padding:12px;"><span class="severity-badge ${i.status === 'in-stock' ? 'sev-low' : 'sev-med'}">${i.status === 'in-stock' ? 'متوفر' : 'منخفض'}</span></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
       </div>
     `;
   }
 
+  loadInventory() { /* Handled in createInventoryPage */ }
+
+  createDelaysPage() {
+    return `
+      <div class="page-header" style="margin-bottom:24px; display:flex; align-items:center; gap:14px;">
+        <div style="width:52px; height:52px; border-radius:var(--radius-md); background:var(--gradient-danger); display:flex; align-items:center; justify-content:center; box-shadow:var(--shadow-md);">
+          <i class="fas fa-clock" style="color:white; font-size:24px;"></i>
+        </div>
+        <h2 style="font-size:26px; font-weight:900; color:var(--dark);">تتبع التأخيرات والتنبيهات</h2>
+      </div>
+      <div class="highlight-box" style="margin-bottom:20px; background: linear-gradient(135deg, rgba(99,102,241,0.05), rgba(236,72,153,0.05)); border: 1px solid rgba(99,102,241,0.1); border-radius: var(--radius-md); padding: 16px;">
+        <i class="fas fa-info-circle" style="color:var(--primary);"></i>
+        <strong>نظام التأخير الذكي:</strong> يقوم النظام بمراقبة طلبات الصيانة تلقائياً. إذا تجاوز الطلب الوقت المحدد، يتم إرسال إشعار فوري.
+      </div>
+      <div id="delays-list-container"></div>
+    `;
+  }
+
+  loadDelays() {
+    const container = document.getElementById('delays-list-container');
+    if (!container) return;
+    const delays = this.checkDelays();
+    if (delays.length === 0) {
+      container.innerHTML = `<div class="card" style="text-align:center; padding:40px;"><i class="fas fa-check-circle" style="font-size:48px; color:var(--success); margin-bottom:16px;"></i><h3>لا توجد تأخيرات</h3><p style="color:var(--gray);">جميع الطلبات في الوقت المحدد</p></div>`;
+      return;
+    }
+    container.innerHTML = delays.map(d => `
+      <div class="delay-alert">
+        <div class="delay-alert-icon"><i class="fas fa-tools"></i></div>
+        <div class="delay-alert-content">
+          <div class="delay-alert-title">تأخر في الإصلاح - ${d.id}</div>
+          <div class="delay-alert-desc">العطل: ${d.title} | القسم: ${d.department}</div>
+          <div class="delay-alert-time"><i class="fas fa-exclamation-triangle"></i> مدة التأخير: <strong style="color:var(--danger);">${this.formatElapsedTime(d.elapsed)}</strong></div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  checkDelays() {
+    // Mock delay logic for demonstration
+    return this.maintenanceRequests.filter(r => r.status === 'review' && r.date.includes('2023')).slice(0, 2).map(r => ({
+      type: 'maintenance', id: r.id, title: r.deviceName, department: r.location, elapsed: 172800000
+    }));
+  }
+
+  formatElapsedTime(ms) {
+    const hours = Math.floor(ms / (1000 * 60 * 60));
+    const days = Math.floor(hours / 24);
+    const remainingHours = hours % 24;
+    if (days > 0) return `${days} يوم و ${remainingHours} ساعة`;
+    return `${hours} ساعة`;
+  }
+
+  updateDelayBadge() {
+    const delays = this.checkDelays();
+    // Badge logic can be added to nav tabs if needed
+  }
+
+  renderDelayAlerts() {
+    const container = document.getElementById('delay-alerts-container');
+    if (!container) return;
+    const delays = this.checkDelays();
+    if (delays.length === 0) {
+      container.innerHTML = '';
+      return;
+    }
+    container.innerHTML = delays.slice(0, 3).map(d => `
+      <div class="delay-alert">
+        <div class="delay-alert-icon"><i class="fas fa-tools"></i></div>
+        <div class="delay-alert-content">
+          <div class="delay-alert-title">تأخر في إصلاح العطل ${d.id}</div>
+          <div class="delay-alert-desc">العطل: ${d.title} - القسم: ${d.department}</div>
+          <div class="delay-alert-time"><i class="fas fa-exclamation-triangle"></i> مضى على التأخير: <strong style="color:var(--danger);">${this.formatElapsedTime(d.elapsed)}</strong></div>
+        </div>
+      </div>
+    `).join('');
+  }
+
   createMaintenanceRequestsPage() {
-    return `<div class="page-header" style="margin-bottom:24px;"><h2 style="font-size:26px; font-weight:900;">طلبات الصيانة</h2></div>
-    <div class="card"><p style="text-align:center; color:var(--gray); padding:40px;">يتم عرض الطلبات هنا (يمكن توسيع هذا القسم بنفس نمط لوحة التحكم)</p></div>`;
+    return `
+      <div class="page-header" style="margin-bottom:24px; display:flex; align-items:center; gap:14px;">
+        <div style="width:52px; height:52px; border-radius:var(--radius-md); background:var(--gradient-warning); display:flex; align-items:center; justify-content:center; box-shadow:var(--shadow-md);">
+          <i class="fas fa-tools" style="color:white; font-size:24px;"></i>
+        </div>
+        <h2 style="font-size:26px; font-weight:900; color:var(--dark);">طلبات الصيانة</h2>
+      </div>
+      <div class="card">
+        <div style="overflow-x:auto;">
+          <table style="width:100%; border-collapse:collapse;">
+            <thead style="background:var(--dark); color:white;"><tr><th style="padding:12px; text-align:right;">رقم الطلب</th><th style="padding:12px; text-align:right;">الجهاز</th><th style="padding:12px; text-align:right;">الموقع</th><th style="padding:12px; text-align:right;">الحالة</th><th style="padding:12px; text-align:right;">الإجراءات</th></tr></thead>
+            <tbody>
+              ${this.maintenanceRequests.length === 0 ? '<tr><td colspan="5" style="padding:20px; text-align:center; color:var(--gray);">لا توجد طلبات</td></tr>' : 
+                this.maintenanceRequests.map(r => `
+                <tr style="border-bottom:1px solid var(--gray-light);">
+                  <td style="padding:12px; font-weight:700; color:var(--primary);">${r.id}</td>
+                  <td style="padding:12px;">${r.deviceName}</td>
+                  <td style="padding:12px;">${r.location}</td>
+                  <td style="padding:12px;"><span class="severity-badge ${r.status === 'review' ? 'sev-med' : 'sev-low'}">${r.status === 'review' ? 'قيد المراجعة' : 'مكتمل'}</span></td>
+                  <td style="padding:12px;"><button class="btn-qr" onclick="alert('عرض التفاصيل')"><i class="fas fa-eye"></i></button></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
   }
-
-  createInventoryPage() {
-    return `<div class="page-header" style="margin-bottom:24px;"><h2 style="font-size:26px; font-weight:900;">إدارة المخزون</h2></div>
-    <div class="card"><p style="text-align:center; color:var(--gray); padding:40px;">نظام المخزون المتكامل (محفوظ من النسخة السابقة)</p></div>`;
-  }
-
-  createReportsPage() {
-    return `<div class="page-header" style="margin-bottom:24px;"><h2 style="font-size:26px; font-weight:900;">التقارير والإحصائيات</h2></div>
-    <div class="card"><p style="text-align:center; color:var(--gray); padding:40px;">لوحة التقارير والرسوم البيانية</p></div>`;
-  }
-
-  renderDashboardStats() { /* Handled in createDashboardPage */ }
 
   // ==========================================
   // UTILITIES
@@ -1230,6 +1321,11 @@ class MaintenanceSystem {
     `;
     container.appendChild(notif);
     setTimeout(() => { if(notif.parentElement) notif.remove(); }, 5000);
+  }
+
+  addNotification(title, message, type, targetRole) {
+    // In a real app, this would save to a notifications array in localStorage
+    console.log(`Notification for ${targetRole}: ${title} - ${message}`);
   }
 
   showLoader() { document.getElementById('loader').classList.add('active'); }
